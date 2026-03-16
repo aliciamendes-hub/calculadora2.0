@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Emissão | Liqi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{
+            --navy:#0F1B2D;--navy2:#1A2942;--navy-l:#2A3F5F;
+            --teal:#00B4A0;--teal-d:#009688;--teal-bg:rgba(0,180,160,.06);--teal-bg2:rgba(0,180,160,.1);--teal-brd:rgba(0,180,160,.2);
+            --blue:#2563EB;--blue-bg:rgba(37,99,235,.06);--blue-brd:rgba(37,99,235,.18);
+            --purple:#7C3AED;--pu-bg:rgba(124,58,237,.06);--pu-brd:rgba(124,58,237,.18);
+            --amber:#D97706;--am-bg:rgba(217,119,6,.06);--am-brd:rgba(217,119,6,.18);
+            --red:#DC2626;--green:#16A34A;
+            --bg:#FFFFFF;--bg2:#F8FAFC;--bg3:#F1F5F9;
+            --brd:#E2E8F0;--brd2:#CBD5E1;
+            --t1:#0F172A;--t2:#475569;--t3:#94A3B8;
+            --r:10px;--rl:14px;--rxl:18px;
+            --sh:0 1px 3px rgba(15,27,45,.06),0 1px 2px rgba(15,27,45,.04);
+            --sh2:0 4px 12px rgba(15,27,45,.08),0 1px 3px rgba(15,27,45,.06);
+            --sh3:0 10px 30px rgba(15,27,45,.1),0 4px 10px rgba(15,27,45,.05);
+        }
+        body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg2);color:var(--t1);line-height:1.6;-webkit-font-smoothing:antialiased;min-height:100vh}
+        .header{background:var(--navy);padding:0;position:sticky;top:0;z-index:100;box-shadow:0 2px 10px rgba(15,27,45,.15)}
+        .header-inner{max-width:1260px;margin:0 auto;padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:60px}
+        .logo{display:flex;align-items:center;gap:14px}
+        .logo-mark{width:32px;height:32px;background:var(--teal);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:14px;letter-spacing:-0.5px}
+        .logo-text{font-size:20px;font-weight:800;color:#fff;letter-spacing:-.5px}
+        .logo-text em{font-style:normal;color:var(--teal)}
+        .logo-sep{width:1px;height:24px;background:rgba(255,255,255,.15);margin:0 4px}
+        .logo-tag{font-size:11px;color:rgba(255,255,255,.5);font-weight:500;text-transform:uppercase;letter-spacing:1px}
+        .h-badge{display:flex;align-items:center;gap:6px;padding:5px 14px;background:rgba(0,180,160,.15);border:1px solid rgba(0,180,160,.3);border-radius:100px;font-size:11px;font-weight:700;color:var(--teal);letter-spacing:.3px}
+        .h-dot{width:6px;height:6px;background:var(--teal);border-radius:50%;animation:blink 2s infinite}
+        @keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+        .hero-wrap{background:linear-gradient(180deg,var(--navy) 0%,var(--navy2) 100%);padding:48px 0 56px;position:relative;overflow:hidden}
+        .hero-wrap::after{content:'';position:absolute;bottom:0;left:0;right:0;height:80px;background:linear-gradient(180deg,transparent,var(--bg2))}
+        .hero-grid{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.03) 1px,transparent 1px);background-size:24px 24px;pointer-events:none}
+        .hero{max-width:1260px;margin:0 auto;padding:0 32px;position:relative;z-index:1}
+        .hero-ey{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2.5px;color:var(--teal);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+        .hero-ey::before{content:'';width:28px;height:2px;background:var(--teal);border-radius:1px}
+        h1{font-size:42px;font-weight:800;color:#fff;margin-bottom:12px;letter-spacing:-1.2px;line-height:1.08}
+        h1 span{color:var(--teal)}
+        .container{max-width:1260px;margin:-28px auto 0;padding:0 32px 80px;position:relative;z-index:2}
+        .sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:32px}
+        .scard{background:var(--bg);border:1px solid var(--brd);border-radius:var(--rl);padding:22px 24px;box-shadow:var(--sh);transition:all .25s;position:relative;overflow:hidden}
+        .scard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--rl) var(--rl) 0 0}
+        .scard:nth-child(1)::before{background:var(--navy)}.scard:nth-child(2)::before{background:var(--blue)}.scard:nth-child(3)::before{background:var(--teal)}
+        .scard:hover{box-shadow:var(--sh2);transform:translateY(-2px)}
+        .scard .sl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--t3);margin-bottom:8px}
+        .scard .sv{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:700;color:var(--t1);letter-spacing:-.5px;margin-bottom:4px}
+        .scard:nth-child(3) .sv{color:var(--teal)}.scard .ss{font-size:12px;color:var(--t3)}
+        .twocol{display:grid;grid-template-columns:1fr 340px;gap:18px;margin-bottom:18px}
+        .mcol{display:flex;flex-direction:column;gap:14px}
+        .side{position:sticky;top:76px;height:fit-content;display:flex;flex-direction:column;gap:14px}
+        .sec{background:var(--bg);border:1px solid var(--brd);border-radius:var(--rl);padding:24px;box-shadow:var(--sh);transition:box-shadow .2s}
+        .sec:hover{box-shadow:var(--sh2)}
+        .sec-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--brd)}
+        .sec-t{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:var(--t1);text-transform:uppercase;letter-spacing:.4px}
+        .sec-ic{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px}
+        .ic-navy{background:rgba(15,27,45,.06);color:var(--navy)}.ic-teal{background:var(--teal-bg2);color:var(--teal-d)}.ic-blue{background:var(--blue-bg);color:var(--blue)}.ic-pu{background:var(--pu-bg);color:var(--purple)}
+        .badge{font-size:10px;padding:4px 10px;border-radius:100px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+        .b-flat{background:var(--pu-bg);color:var(--purple);border:1px solid var(--pu-brd)}
+        .b-auto{background:var(--teal-bg);color:var(--teal-d);border:1px solid var(--teal-brd)}
+        .b-rec{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-brd)}
+        .b-req{background:rgba(220,38,38,.06);color:var(--red);border:1px solid rgba(220,38,38,.15)}
+        label{display:block;font-size:11px;font-weight:700;color:var(--t3);margin-bottom:6px;text-transform:uppercase;letter-spacing:.8px}
+        .ig{position:relative}.pfx{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;color:var(--t3);pointer-events:none}
+        input[type="number"]{width:100%;padding:12px 14px 12px 42px;border:1px solid var(--brd);border-radius:var(--r);font-size:15px;font-family:'JetBrains Mono',monospace;font-weight:600;background:var(--bg2);color:var(--t1);transition:all .2s}
+        input[type="number"]:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-bg2);background:#fff}
+        input[type="number"]::-webkit-outer-spin-button,input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none}
+        .ilist{display:flex;flex-direction:column;gap:6px}
+        .irow{display:grid;grid-template-columns:2fr 1fr 120px auto;gap:8px;align-items:center;padding:10px 12px;background:var(--bg2);border:1px solid var(--brd);border-radius:var(--r);transition:all .2s}
+        .irow:hover{border-color:var(--brd2);background:var(--bg3)}
+        .iname{font-size:13px;font-weight:600;color:var(--t1)}.iname small{display:block;font-size:10px;font-weight:500;color:var(--t3);margin-top:1px}
+        .irow input{padding:8px 8px 8px 12px;font-size:13px;background:#fff}.irow .pfx{left:8px;font-size:11px}
+        .gud{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t3);text-align:right;padding:3px 12px 0}.gud .gv{color:var(--teal-d);font-weight:700}
+        .gu-wrap{position:relative}.gu-wrap input{padding:8px 28px 8px 12px;font-size:13px;background:#fff;text-align:right}
+        .gu-sfx{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--t3);pointer-events:none}
+        .btn{padding:10px 18px;border:none;border-radius:var(--r);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;font-family:'Plus Jakarta Sans',sans-serif;display:inline-flex;align-items:center;gap:8px}
+        .btn-add{width:100%;background:#fff;color:var(--t3);border:1.5px dashed var(--brd);margin-top:8px}
+        .btn-add:hover{border-color:var(--teal);color:var(--teal-d);background:var(--teal-bg)}
+        .btn-rm{width:30px;height:30px;padding:0;background:var(--bg3);color:var(--t3);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;border:1px solid transparent}
+        .btn-rm:hover{background:rgba(220,38,38,.06);color:var(--red);border-color:rgba(220,38,38,.2)}
+        .btn-p{background:var(--navy);color:#fff;padding:13px 28px;font-size:14px;font-weight:700;border-radius:var(--r);box-shadow:var(--sh2)}
+        .btn-p:hover{background:var(--navy2);transform:translateY(-1px);box-shadow:var(--sh3)}
+        .btn-s{background:#fff;color:var(--t1);border:1px solid var(--brd);padding:13px 28px;font-size:14px;font-weight:600}
+        .btn-s:hover{border-color:var(--brd2);background:var(--bg2)}
+        .btn-xl{background:var(--teal-d);color:#fff;padding:13px 28px;font-size:14px;font-weight:700;border-radius:var(--r);box-shadow:0 0 15px rgba(0,180,160,.2)}
+        .btn-xl:hover{filter:brightness(1.1);transform:translateY(-1px)}
+        .btn-disabled{opacity:.4;pointer-events:none;filter:grayscale(.5)}
+        .rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+        .rc{background:var(--bg2);border:1px solid var(--brd);border-radius:var(--r);padding:14px;transition:all .2s}
+        .rc:hover{border-color:var(--brd2);box-shadow:var(--sh)}
+        .rc .rl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--t3);margin-bottom:6px}
+        .rc .rv{font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700;color:var(--t1);margin-bottom:3px}
+        .rc .rp{font-size:11px;color:var(--t3)}
+        .wdg{background:var(--bg);border:1px solid var(--brd);border-radius:var(--rl);padding:22px;box-shadow:var(--sh)}
+        .wdg-t{font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-bottom:16px}
+        .wi{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--brd)}.wi:last-child{border-bottom:none}
+        .wi-l{font-size:12px;color:var(--t2);font-weight:500}.wi-v{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:var(--t1)}
+        .wbar{height:4px;background:var(--bg3);border-radius:2px;margin-top:5px;overflow:hidden}.wbar-f{height:100%;background:linear-gradient(90deg,var(--teal),var(--blue));border-radius:2px;transition:width .6s}
+        .wi-v.accent{color:var(--teal-d)}
+        .cc{background:var(--bg);border:1px solid var(--brd);border-radius:var(--rl);padding:24px;margin-top:18px;box-shadow:var(--sh)}.cw{height:300px;position:relative}
+        .tc{overflow-x:auto;margin-top:14px}
+        table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+        th{background:var(--bg2);padding:10px 14px;text-align:left;font-weight:700;color:var(--t3);font-size:10px;text-transform:uppercase;letter-spacing:.8px;border-bottom:2px solid var(--brd)}
+        td{padding:11px 14px;border-bottom:1px solid var(--brd);color:var(--t2)}
+        tr:hover td{background:var(--bg2)}
+        .tdr{text-align:right;font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--t1);font-size:13px}
+        .tdm{font-family:'JetBrains Mono',monospace;font-size:12px;text-align:center;color:var(--t2)}
+        .trow td{border-top:2px solid var(--navy);background:rgba(15,27,45,.04)!important;font-weight:700;color:var(--t1);padding:13px 14px}
+        .rrow td{border-top:2px solid var(--teal);background:var(--teal-bg)!important;font-weight:800;color:var(--teal-d)!important;font-size:14px}
+        .srow td{background:var(--bg3)!important;font-weight:700;color:var(--t2);font-size:11px;text-transform:uppercase;letter-spacing:.5px;padding:8px 14px}
+        .tb{display:inline-block;font-size:9px;padding:2px 8px;border-radius:100px;font-weight:700;letter-spacing:.3px}
+        .tb-f{background:var(--pu-bg);color:var(--purple)}.tb-r{background:var(--teal-bg);color:var(--teal-d)}.tb-rc{background:var(--am-bg);color:var(--amber)}
+        .actions{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:32px}
+        .footer{max-width:1260px;margin:0 auto;padding:0 32px 36px;text-align:center}.footer-d{height:1px;background:var(--brd);margin-bottom:20px}.footer-t{font-size:11px;color:var(--t3)}
+        /* REGIME SELECTOR */
+        .regime-bar{display:flex;gap:8px;align-items:center;margin-bottom:16px}
+        .regime-btn{padding:10px 24px;border-radius:var(--r);font-size:13px;font-weight:700;cursor:pointer;border:2px solid var(--brd);background:#fff;color:var(--t2);transition:all .2s;display:flex;align-items:center;gap:8px}
+        .regime-btn.active-160{border-color:#0E7490;background:#ECFEFF;color:#0E7490}
+        .regime-btn.active-88{border-color:#7C3AED;background:#F5F3FF;color:#7C3AED}
+        .regime-btn:hover{border-color:var(--teal)}
+        /* PROVIDER SLOT */
+        .slot{background:var(--bg2);border:2px dashed var(--brd);border-radius:var(--r);padding:14px 16px;margin-bottom:8px;transition:all .2s}
+        .slot.filled{border-style:solid;border-color:var(--teal-brd);background:#fff}
+        .slot.missing{border-color:rgba(220,38,38,.3);background:rgba(220,38,38,.02)}
+        .slot-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+        .slot-cat{font-size:12px;font-weight:700;color:var(--t1);display:flex;align-items:center;gap:6px}
+        .slot-req{font-size:9px;padding:2px 8px;border-radius:100px;font-weight:700;background:rgba(220,38,38,.06);color:var(--red);border:1px solid rgba(220,38,38,.15)}
+        .slot-pick{font-size:11px;font-weight:600;color:var(--teal-d);cursor:pointer;padding:4px 12px;border:1.5px solid var(--teal-brd);border-radius:6px;background:var(--teal-bg)}
+        .slot-pick:hover{background:var(--teal-bg2);border-color:var(--teal)}
+        .slot-info{margin-top:8px;display:grid;grid-template-columns:2fr 1fr 100px auto;gap:8px;align-items:center}
+        .slot-info input{padding:8px 8px 8px 12px;font-size:13px;background:var(--bg2);border:1px solid var(--brd);border-radius:var(--r);font-family:'JetBrains Mono',monospace;font-weight:600;width:100%}
+        .slot-info input:focus{outline:none;border-color:var(--teal);background:#fff}
+        .slot-emp{font-size:11px;color:var(--t3);margin-top:4px}
+        .slot-gu{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--teal-d);font-weight:700;margin-top:4px}
+        /* VALIDATION BAR */
+        .val-bar{padding:12px 20px;border-radius:var(--r);margin-bottom:18px;display:flex;align-items:center;gap:12px;font-size:13px;font-weight:600}
+        .val-bar.ok{background:rgba(22,163,74,.06);border:1px solid rgba(22,163,74,.2);color:var(--green)}
+        .val-bar.warn{background:rgba(220,38,38,.04);border:1px solid rgba(220,38,38,.15);color:var(--red)}
+        @media(max-width:1024px){.twocol{grid-template-columns:1fr}.side{position:static}}
+        @media(max-width:768px){h1{font-size:30px}.sgrid{grid-template-columns:1fr}.rgrid{grid-template-columns:1fr}.irow,.slot-info{grid-template-columns:1fr;gap:6px}.cw{height:240px}.h-badge{display:none}.actions{flex-direction:column}.actions .btn{width:100%;justify-content:center}.hero-wrap{padding:32px 0 44px}}
+        @media print{.header,.hero-wrap,.actions,.btn-add,.regime-bar,.val-bar{display:none!important}.container{margin-top:0}.sec,.scard,.wdg,.cc{box-shadow:none;border-color:#ddd}}
+    </style>
+</head>
+<body>
+    <div class="header"><div class="header-inner">
+        <div class="logo">
+            <div class="logo-mark">L</div>
+            <div class="logo-text"><em>liqi</em></div>
+            <div class="logo-sep"></div>
+            <div class="logo-tag">Simulador</div>
+        </div>
+        <div class="h-badge"><div class="h-dot"></div><span id="hRegime">CVM 160</span></div>
+    </div></div>
+
+    <div class="hero-wrap"><div class="hero-grid"></div><div class="hero">
+        <div class="hero-ey" id="heroEy">Resolução CVM 160</div>
+        <h1>Calculadora de <span>Emissão</span></h1>
+    </div></div>
+
+    <div class="container">
+        <div class="sgrid">
+            <div class="scard"><div class="sl">Valor da Emissão</div><div class="sv" id="dE">R$ 0</div><div class="ss">Valor total da oferta</div></div>
+            <div class="scard"><div class="sl">Despesas Iniciais (Bruto)</div><div class="sv" id="dF">R$ 0</div><div class="ss" id="dFp">0% da emissão</div></div>
+            <div class="scard"><div class="sl">Recorrente Anualizado (Bruto)</div><div class="sv" id="dR">R$ 0</div><div class="ss" id="dRp">custo anual c/ gross-up</div></div>
+        </div>
+        <div class="twocol">
+            <div class="mcol">
+                <!-- Regime + Emissão -->
+                <div class="sec"><div class="sec-h"><div class="sec-t"><div class="sec-ic ic-navy">💰</div>Configuração da Oferta</div></div>
+                    <label>Regime regulatório</label>
+                    <div class="regime-bar">
+                        <button class="regime-btn active-160" id="btn160" onclick="setRegime('160')">🏛️ CVM 160</button>
+                        <button class="regime-btn" id="btn88" onclick="setRegime('88')">🔒 RCVM 88</button>
+                    </div>
+                    <label>Nome da Operação</label>
+                    <div style="margin-bottom:14px"><input type="text" id="nomeOp" placeholder="Ex: CRI Logística ABC — Série 1" style="width:100%;padding:12px 14px;border:1px solid var(--brd);border-radius:var(--r);font-size:14px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;background:var(--bg2);color:var(--t1);transition:all .2s" onfocus="this.style.borderColor='var(--teal)';this.style.boxShadow='0 0 0 3px var(--teal-bg2)';this.style.background='#fff'" onblur="this.style.borderColor='var(--brd)';this.style.boxShadow='none';this.style.background='var(--bg2)'"></div>
+                    <label>Valor da Emissão</label>
+                    <div class="ig"><span class="pfx">R$</span><input type="number" id="vE" value="500000000" oninput="onEmissaoChange()"></div>
+                    <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between">
+                        <div style="font-size:10px;color:var(--t3)">Altere o valor ou importe custos</div>
+                        <label style="font-size:11px;color:var(--teal-d);font-weight:600;cursor:pointer;display:flex;align-items:center;gap:4px">
+                            📎 Importar .xlsx / .pdf
+                            <input type="file" accept=".xlsx,.xls,.csv,.pdf" onchange="importFile(this)" style="display:none">
+                        </label>
+                    </div>
+                </div>
+                <!-- Validation bar -->
+                <div id="valBar" class="val-bar warn">⚠️ Selecione todos os prestadores obrigatórios para exportar</div>
+                <!-- Mandatory Provider Slots -->
+                <div class="sec"><div class="sec-h"><div class="sec-t"><div class="sec-ic ic-pu">📋</div>Prestadores de Serviço</div><span class="badge b-req">Obrigatório</span></div>
+                    <div id="slotsEl"></div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+                        <button class="btn btn-add" onclick="addCustomSlot('flat')"><span>+</span> Adicionar Despesa Flat</button>
+                        <button class="btn btn-add" onclick="addCustomSlot('rec')"><span>+</span> Adicionar Despesa Recorrente</button>
+                    </div>
+                </div>
+                <!-- Regulatórios -->
+                <div class="sec"><div class="sec-h"><div class="sec-t"><div class="sec-ic ic-teal">⚖️</div>Custos Regulatórios</div><span class="badge b-auto">Automático</span></div>
+                    <div class="rgrid" id="regEl"></div>
+                    <div style="margin-top:10px;font-size:10px;color:var(--t3)">Fontes: <a href="https://www.b3.com.br/data/files/D6/61/1B/6C/65F189100A29E189AC094EA8/Tabela_2025.pdf" target="_blank" style="color:var(--teal-d)">Tabela B3 Balcão 2025</a> · <a href="https://www.gov.br/cvm" target="_blank" style="color:var(--teal-d)">CVM</a> · <a href="https://www.anbima.com.br" target="_blank" style="color:var(--teal-d)">ANBIMA</a></div>
+                </div>
+                <!-- Tabela -->
+                <div class="sec"><div class="sec-h"><div class="sec-t"><div class="sec-ic ic-navy">📊</div>Detalhamento Completo</div></div>
+                    <div class="tc"><table><thead><tr><th>Item</th><th>Tipo</th><th style="text-align:center">Gross-Up</th><th style="text-align:right">Líquido</th><th style="text-align:right">Bruto</th></tr></thead><tbody id="tbl"></tbody></table></div>
+                </div>
+            </div>
+            <div class="side">
+                <div class="wdg"><div class="wdg-t">Composição — Iniciais (Bruto)</div><div id="bk"></div></div>
+                <div class="wdg"><div class="wdg-t">Resumo da Operação</div><div id="tk"></div></div>
+            </div>
+        </div>
+        <div class="cc"><div class="sec-h" style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--brd)"><div class="sec-t"><div class="sec-ic ic-blue">📈</div>Distribuição — Iniciais (Bruto)</div></div><div class="cw"><canvas id="chart"></canvas></div></div>
+        <div class="actions" id="actionsEl">
+            <button class="btn btn-p" onclick="tryExport('pdf')">📄 PDF</button>
+            <button class="btn btn-xl" onclick="tryExport('xlsx')">📊 Excel (.xlsx)</button>
+            <button class="btn btn-s" onclick="window.print()">🖨️ Imprimir</button>
+        </div>
+    </div>
+    <div class="footer"><div class="footer-d"></div><p class="footer-t">Liqi Digital Assets · Liqi Securitizadora — Calculadora de Emissão · Valores estimativos</p></div>
+
+<script>
+// ═══════ STATE ═══════
+let regime='160';
+let slots=[]; // {id, cat, nome, emp, l, g, per, req, filled, custom}
+let ch=null, _deb, cf=0, cr=0;
+
+// ═══════ CATEGORIES — mandatory for CVM 160 ═══════
+const CATS_160=[
+    {id:'coord',   cat:'Coordenador Líder',               per:'Flat',   req:false, icon:'🏦', defGu:.12},
+    {id:'legal',   cat:'Assessor Legal',                   per:'Flat',   req:false, icon:'⚖️', defGu:.092},
+    {id:'estr',    cat:'Estruturação e Emissão',           per:'Flat',   req:true,  icon:'🔧', defGu:.0965},
+    {id:'ges_rec', cat:'Taxa de Gestão',                   per:'Mensal', req:true,  icon:'📁', defGu:.0965},
+    {id:'af_rec',  cat:'Agente Fiduciário',                per:'Anual',  req:true,  icon:'🛡️', defGu:.0965},
+    {id:'esc_rec', cat:'Escriturador/Liquidante',          per:'Anual',  req:true,  icon:'✍️', defGu:.0965},
+    {id:'audit',   cat:'Auditoria do PS',                  per:'Mensal', req:true,  icon:'🔍', defGu:.1115},
+    {id:'contab',  cat:'Contabilidade do PS',              per:'Mensal', req:true,  icon:'📒', defGu:.1115},
+];
+const CATS_88=[
+    {id:'estr',    cat:'Estruturação e Emissão',           per:'Flat',   req:true,  icon:'🔧', defGu:.0965},
+    {id:'esc_dep', cat:'Escrituração + Depósito (NC)',      per:'Flat',   req:false, icon:'✍️', defGu:.0965},
+    {id:'reg_ts',  cat:'Registro do Termo de Securitização',per:'Flat',  req:true,  icon:'📝', defGu:0},
+    {id:'reg_last',cat:'Registradora de Recebíveis',       per:'Flat',   req:false, icon:'🏦', defGu:0},
+    {id:'af_rec',  cat:'Agente Fiduciário',                per:'Anual',  req:true,  icon:'🛡️', defGu:.0965},
+    {id:'consult', cat:'Consultor Financeiro',             per:'Flat',   req:false, icon:'💼', defGu:.0965},
+    {id:'ges_rec', cat:'Taxa de Gestão',                   per:'Mensal', req:true,  icon:'📁', defGu:.0965},
+];
+
+// ═══════ GUARDA-CHUVA DB ═══════
+const GC=[
+  // Assessores Legais
+  {nome:'PMK Advogados',emp:'Papi, Maximiano, Kawasaki e Advogados Associados — 03.834.440/0001-32',regime:'160',cats:['legal'],per_flat:'Flat',per_rec:null,gu:.092,calc:()=>0,editable:true},
+  {nome:'VBSO Advogados',emp:'Vaz, Buranello, Shingaki e Oioli Advogados — CNPJ sob consulta',regime:'160',cats:['legal'],per_flat:'Flat',per_rec:null,gu:.092,calc:()=>0,editable:true},
+  {nome:'Trench Rossi Watanabe',emp:'Trench Rossi e Watanabe Advogados — 61.576.369/0001-31',regime:'160',cats:['legal'],per_flat:'Flat',per_rec:null,gu:.092,calc:()=>0,editable:true},
+  {nome:'Lobo de Rizzo',emp:'Lobo & de Rizzo Sociedade de Advogados — 08.091.767/0001-85',regime:'160',cats:['legal'],per_flat:'Flat',per_rec:null,gu:.092,calc:()=>0,editable:true},
+  // Taxa de Gestão
+  {nome:'Taxa de Gestão',emp:'Liqi Securitizadora',regime:'160',cats:['ges_rec'],per_flat:null,per_rec:'Mensal',gu:.0965,calcRec:()=>3000},
+  {nome:'Taxa de Gestão',emp:'Liqi Securitizadora',regime:'88',cats:['ges_rec'],per_flat:null,per_rec:'Mensal',gu:.0965,calcRec:()=>3000},
+  {nome:'Estruturação e Emissão',emp:'Liqi Securitizadora',regime:'88',cats:['estr'],per_flat:'Flat',per_rec:null,gu:.0965,calc:()=>25000},
+  {nome:'Agente Fiduciário',emp:'Oliveira Trust',regime:'160',cats:['af_rec'],per_flat:'Flat',per_rec:'Anual',gu:.0965,calc:()=>16000,calcRec:()=>16000},
+  {nome:'Escrituração + Liquidação',emp:'Oliveira Trust',regime:'160',cats:['esc_rec'],per_flat:'Flat',per_rec:'Anual',gu:.0965,calc:()=>6000,calcRec:()=>6000},
+  {nome:'Custódia',emp:'Oliveira Trust',regime:'160',cats:[],per_flat:'Flat',per_rec:'Anual',gu:0,calc:()=>8000,calcRec:()=>8000},
+  {nome:'Agente Fiduciário',emp:'Vórtx DTVM Ltda.',regime:'160',cats:['af_rec'],per_flat:'Flat',per_rec:'Anual',gu:.0965,calc:()=>17000,calcRec:()=>17000,editable:true},
+  {nome:'Escriturador',emp:'Vórtx DTVM Ltda.',regime:'160',cats:['esc_rec'],per_flat:'Flat',per_rec:'Anual',gu:.0965,calc:()=>3000,calcRec:()=>3000,editable:true},
+  {nome:'Banco Liquidante',emp:'Vórtx DTVM Ltda.',regime:'160',cats:[],per_flat:'Flat',per_rec:'Anual',gu:.0965,calc:()=>3000,calcRec:()=>3000,editable:true},
+  {nome:'Custódia',emp:'Vórtx DTVM Ltda.',regime:'160',cats:[],per_flat:'Flat',per_rec:'Anual',gu:0,calc:()=>7000,calcRec:()=>7000,editable:true},
+  {nome:'Registrador',emp:'Vórtx DTVM Ltda.',regime:'160',cats:[],per_flat:'Flat',per_rec:null,gu:0,calc:()=>5000,editable:true},
+  {nome:'Escrituração Debêntures',emp:'Itaú Corretora',regime:'160',cats:['esc_rec'],per_flat:null,per_rec:'Mensal',gu:.0965,calcRec:()=>1000},
+  {nome:'Escrituração + Depósito',emp:'Laqus',regime:'88',cats:['esc_dep'],per_flat:'Flat',per_rec:null,gu:.0965,
+    calc:(E)=>{const f=[{a:1e6,p:.0017},{a:1e7,p:.00137},{a:5e7,p:.00107},{a:1e8,p:.0009},{a:5e8,p:.00066},{a:Infinity,p:.00058}];return Math.max(3000,E*(f.find(x=>E<=x.a)||f[5]).p)}},
+  {nome:'Registro Termo Securitização',emp:'Laqus',regime:'88',cats:['reg_ts'],per_flat:'Flat',per_rec:null,gu:0,
+    calc:(E)=>{const f=[{a:5e7,p:.00022},{a:1e8,p:.00018},{a:5e8,p:.00012},{a:Infinity,p:.00009}];return Math.max(2000,E*(f.find(x=>E<=x.a)||f[3]).p)}},
+  {nome:'Agente Fiduciário',emp:'Oliveira Trust',regime:'88',cats:['af_rec'],per_flat:null,per_rec:'Anual',gu:.0965,
+    calcRec:(E)=>{const f=[{a:5e6,v:3700},{a:1e7,v:4500},{a:Infinity,v:5500}];return (f.find(x=>E<=x.a)||f[2]).v}},
+  {nome:'Registro de Recebíveis',emp:'CERC',regime:'88',cats:['reg_last'],per_flat:'Flat',per_rec:null,gu:0,calc:()=>1500},
+  {nome:'Registro de Recebíveis',emp:'TAG Infra',regime:'88',cats:['reg_last'],per_flat:'Flat',per_rec:null,gu:0,calc:()=>1500},
+  {nome:'Registro de Recebíveis',emp:'B3 (CIP)',regime:'88',cats:['reg_last'],per_flat:'Flat',per_rec:null,gu:0,calc:()=>1500},
+];
+
+// ═══════ HELPERS ═══════
+// 1ª Parcela — auto-generated when GC contract has flat component
+const PARCELA_DEFS={
+    af_rec: {id:'af_flat', cat:'Agente Fiduciário — 1ª Parcela',    per:'Flat', icon:'🛡️', defGu:.0965},
+    esc_rec:{id:'esc_flat',cat:'Escriturador/Liquidante — 1ª Parc.', per:'Flat', icon:'✍️', defGu:.0965},
+    ges_rec:{id:'ges_flat',cat:'Taxa de Gestão — 1ª Parcela',       per:'Flat', icon:'📁', defGu:.0965},
+};
+function $(v){return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:2,maximumFractionDigits:2}).format(v)}
+function P(v){return v.toFixed(4)+'%'}
+function GU(l,t){return(t<=0||t>=1)?l:l/(1-t)}
+const TX={reg:.00023,liq:.00001,las:.00001,cvm:.0003,anb:.00002778,anbMin:9919,cus:.0000072};
+function REG(e){return{reg:e*TX.reg,liq:e*TX.liq,las:e*TX.las,cvm:e*TX.cvm,anb:Math.max(TX.anbMin,e*TX.anb),cus:e*TX.cus}}
+function getE(){return parseFloat(document.getElementById('vE').value)||0}
+
+// ═══════ REGIME ═══════
+function setRegime(r){
+    regime=r;
+    document.getElementById('btn160').className='regime-btn'+(r==='160'?' active-160':'');
+    document.getElementById('btn88').className='regime-btn'+(r==='88'?' active-88':'');
+    document.getElementById('hRegime').textContent=r==='160'?'CVM 160':'RCVM 88';
+    document.getElementById('heroEy').textContent=r==='160'?'Resolução CVM 160':'RCVM 88 — Oferta Dispensada';
+    if(r==='88'){const inp=document.getElementById('vE');if(parseFloat(inp.value)>15000000)inp.value='15000000';}
+    initSlots();
+}
+
+// ═══════ SLOTS ═══════
+function initSlots(){
+    const cats=regime==='160'?CATS_160:CATS_88;
+    const customs=slots.filter(s=>s.custom);
+    const parcelas=slots.filter(s=>s.autoParcela&&s.filled);
+    slots=cats.map(c=>{
+        const s={id:c.id,cat:c.cat,per:c.per,req:c.req,icon:c.icon,defGu:c.defGu,nome:'',emp:'',l:0,g:c.defGu,filled:false,custom:false,autoParcela:false};
+        // Auto-fill defaults
+        if(c.id==='ges_rec'){s.nome='Taxa de Gestão';s.emp='Liqi Securitizadora';s.l=3000;s.g=c.defGu;s.filled=true;}
+        if(c.id==='audit'){s.nome='A ser definido posteriormente';s.emp='A definir';s.l=350;s.g=c.defGu;s.filled=true;}
+        if(c.id==='contab'){s.nome='A ser definido posteriormente';s.emp='A definir';s.l=350;s.g=c.defGu;s.filled=true;}
+        if(c.id==='estr'&&regime==='88'){s.nome='Estruturação e Emissão';s.emp='Liqi Securitizadora';s.l=25000;s.g=c.defGu;s.filled=true;}
+        return s;
+    });
+    parcelas.forEach(p=>{if(!slots.find(s=>s.id===p.id))slots.push(p)});
+    customs.forEach(s=>slots.push(s));
+    renderSlots();
+    calc();
+}
+
+function renderSlots(){
+    const el=document.getElementById('slotsEl');
+    el.innerHTML=slots.map((s,i)=>{
+        const isFlat=s.per==='Flat';
+        const cls=s.filled?'slot filled':s.req?'slot missing':'slot';
+        let h='<div class="'+cls+'" id="slot_'+i+'"'+(s.autoParcela?' style="border-left:3px solid var(--teal);margin-left:16px"':'')+'>';
+        h+='<div class="slot-head">';
+        h+='<div class="slot-cat">'+(s.autoParcela?'↳ ':'')+s.icon+' '+s.cat+(isFlat?'':' <span style="font-size:10px;color:var(--t3);font-weight:500">('+s.per+')</span>')+'</div>';
+        h+='<div style="display:flex;gap:6px;align-items:center">';
+        if(s.autoParcela) h+='<span style="font-size:9px;padding:2px 8px;border-radius:100px;font-weight:700;background:var(--teal-bg);color:var(--teal-d);border:1px solid var(--teal-brd)">Guarda-Chuva</span>';
+        if(s.req) h+='<span class="slot-req">Obrigatório</span>';
+        if(!s.autoParcela) h+='<button class="slot-pick" onclick="pickProvider('+i+')">🔗 '+(s.filled?'Trocar':'Selecionar')+'</button>';
+        if(s.filled||s.custom||s.autoParcela) h+='<button class="btn-rm" onclick="clearSlot('+i+')" title="Remover">×</button>';
+        h+='</div></div>';
+        if(s.filled){
+            h+='<div class="slot-info">';
+            h+='<div><input type="text" value="'+s.nome.replace(/"/g,'&quot;')+'" onchange="updateSlotText('+i+',\'nome\',this.value)" style="font-size:13px;font-weight:600;color:var(--t1);border:none;background:transparent;padding:2px 0;width:100%;border-bottom:1px dashed var(--brd);outline:none" onfocus="this.style.borderBottomColor=\'var(--teal)\'" onblur="this.style.borderBottomColor=\'var(--brd)\'"><input type="text" value="'+s.emp.replace(/"/g,'&quot;')+'" onchange="updateSlotText('+i+',\'emp\',this.value)" style="font-size:11px;color:var(--t3);border:none;background:transparent;padding:2px 0;width:100%;margin-top:2px;outline:none" onfocus="this.style.borderBottom=\'1px dashed var(--teal)\'" onblur="this.style.borderBottom=\'none\'"></div>';
+            h+='<div class="ig" style="position:relative"><span class="pfx" style="left:6px;font-size:10px">R$</span><input type="number" value="'+s.l+'" onchange="updateSlot('+i+',\'l\',this.value)" style="padding-left:30px">'+(s.per!=='Flat'?'<span style="position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:9px;color:var(--t3);pointer-events:none">'+s.per.replace('Mensal','/mês').replace('Anual','/ano')+'</span>':'')+'</div>';
+            h+='<div class="gu-wrap"><input type="number" value="'+(s.g*100).toFixed(2)+'" onchange="updateSlot('+i+',\'g\',this.value)" step="0.5" min="0" max="100"><span class="gu-sfx">%</span></div>';
+            const E=getE();const bruto=GU(s.l,s.g);const pctE=E>0?((s.per==='Mensal'?bruto*12:bruto)/E*100):-1;
+            h+='<div class="slot-gu">Bruto: '+$(bruto)+(s.per!=='Flat'?' <span style="color:var(--t3);font-weight:500">/'+s.per.toLowerCase().replace('mensal','mês').replace('anual','ano')+'</span>':'')+(pctE>0?' <span style="color:var(--blue);font-size:10px;margin-left:4px">'+(pctE<0.01?'<0.01':pctE.toFixed(pctE<1?3:2))+'%</span>':'')+'</div>';
+            h+='</div>';
+        }
+        h+='</div>';
+        return h;
+    }).join('');
+}
+
+function updateSlot(i,f,v){
+    v=parseFloat(v)||0;
+    if(f==='g') v=v/100;
+    slots[i][f]=v;
+    if(f==='l') slots[i].editedVal=true; // user manually changed value, don't auto-recalc
+    renderSlots();
+    clearTimeout(_deb);_deb=setTimeout(calc,150);
+}
+
+function updateSlotText(i,f,v){
+    slots[i][f]=v.trim()||'-';
+    clearTimeout(_deb);_deb=setTimeout(calc,150);
+}
+
+function clearSlot(i){
+    if(slots[i].custom || slots[i].autoParcela){
+        slots.splice(i,1);
+    } else {
+        // Remove linked auto-parcela if exists
+        const pDef=PARCELA_DEFS[slots[i].id];
+        if(pDef){const pi=slots.findIndex(x=>x.id===pDef.id&&x.autoParcela);if(pi>-1)slots.splice(pi,1);}
+        slots[i].nome='';slots[i].emp='';slots[i].l=0;slots[i].g=slots[i].defGu;slots[i].filled=false;slots[i].gcIdx=null;slots[i].editedVal=false;
+    }
+    renderSlots();calc();
+}
+
+
+// ═══════ PROVIDER PICKER MODAL ═══════
+function pickProvider(slotIdx){
+    const s=slots[slotIdx];
+    const E=getE();
+    const providers=GC.filter(g=>g.regime===regime);
+    const matching=providers.filter(g=>g.cats&&g.cats.includes(s.id));
+
+    const modal=document.createElement('div');
+    modal.id='pickModal';
+    modal.style.cssText='position:fixed;inset:0;background:rgba(15,27,45,.5);z-index:999;display:flex;align-items:center;justify-content:center;padding:20px';
+    modal.onclick=e=>{if(e.target===modal)modal.remove()};
+
+    let h='<div style="background:#fff;border-radius:16px;max-width:640px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 25px 50px rgba(0,0,0,.25)" onclick="event.stopPropagation()">';
+    h+='<div style="padding:20px 24px;border-bottom:1px solid #E2E8F0">';
+    h+='<div style="font-size:16px;font-weight:800;color:#0F172A">'+s.icon+' '+s.cat+'</div>';
+    h+='<div style="font-size:12px;color:#94A3B8;margin-top:2px">Selecione um prestador ou preencha abaixo</div>';
+    h+='</div>';
+
+    if(matching.length>0){
+        h+='<div style="padding:12px 24px;border-bottom:1px solid #F1F5F9"><div style="font-size:10px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">\u2713 Prestadores do Guarda-Chuva</div>';
+        matching.forEach((g,i)=>{
+            const v=s.per==='Flat'?(g.calc?g.calc(E):0):(g.calcRec?g.calcRec(E):0);
+            const gi=GC.indexOf(g);
+            h+=providerRow(g,v,slotIdx,gi,s.per);
+        });
+        h+='</div>';
+    }
+
+    // Inline manual form
+    h+='<div style="padding:16px 24px;border-top:1px solid #E2E8F0">';
+    h+='<div style="font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">\u270f\ufe0f Cadastrar prestador</div>';
+    h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">';
+    h+='<div><label style="font-size:10px;color:var(--t3);margin-bottom:3px;display:block;text-transform:none;letter-spacing:0">Empresa / Prestador</label><input id="me_emp" placeholder="Nome da empresa" style="width:100%;padding:10px 12px;border:1.5px solid var(--brd);border-radius:8px;font-size:13px;font-family:inherit"></div>';
+    h+='<div><label style="font-size:10px;color:var(--t3);margin-bottom:3px;display:block;text-transform:none;letter-spacing:0">Valor l\u00edquido</label><div style="position:relative"><span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--t3)">R$</span><input id="me_val" type="number" placeholder="0" value="0" style="width:100%;padding:10px 12px 10px 32px;border:1.5px solid var(--brd);border-radius:8px;font-size:13px;font-family:\'JetBrains Mono\',monospace"></div></div>';
+    h+='<div><label style="font-size:10px;color:var(--t3);margin-bottom:3px;display:block;text-transform:none;letter-spacing:0">Gross-Up</label><div style="position:relative"><input id="me_gu" type="number" value="'+(s.defGu*100).toFixed(1)+'" step="0.5" style="width:100%;padding:10px 28px 10px 12px;border:1.5px solid var(--brd);border-radius:8px;font-size:13px;font-family:\'JetBrains Mono\',monospace;text-align:right"><span style="position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--t3)">%</span></div></div>';
+    h+='</div>';
+    h+='<button onclick="submitManual('+slotIdx+')" style="width:100%;margin-top:10px;padding:12px;border:none;border-radius:8px;background:var(--navy);color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s" onmouseover="this.style.background=\'var(--navy2)\'" onmouseout="this.style.background=\'var(--navy)\'">Confirmar</button>';
+    h+='</div>';
+
+    h+='</div>';
+    modal.innerHTML=h;
+    document.body.appendChild(modal);
+    setTimeout(()=>{const el=document.getElementById('me_emp');if(el)el.focus()},100);
+}
+
+function submitManual(slotIdx){
+    const emp=document.getElementById('me_emp').value.trim()||'-';
+    const val=parseFloat(document.getElementById('me_val').value)||0;
+    const gu=(parseFloat(document.getElementById('me_gu').value)||0)/100;
+    const s=slots[slotIdx];
+    s.nome=s.cat;s.emp=emp;s.l=val;s.g=gu;s.filled=true;s.gcIdx=null;
+    document.getElementById('pickModal').remove();
+    renderSlots();calc();
+}
+
+function providerRow(g,v,slotIdx,gcIdx,per){
+    const E=getE();
+    const pct=E>0&&v>0?(v/E*100).toFixed(3)+'%':'';
+    const onclick=g.editable?'editableSelect('+slotIdx+','+gcIdx+',\''+per+'\')':'selectProvider('+slotIdx+','+gcIdx+',\''+per+'\')';
+    let h='<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;margin-bottom:2px" ';
+    h+='onmouseover="this.style.background=\'#F0FDF4\'" onmouseout="this.style.background=\'transparent\'" ';
+    h+='onclick="'+onclick+'">';
+    h+='<div style="flex:1"><div style="font-size:13px;font-weight:600;color:#0F172A">'+g.nome+'</div>';
+    h+='<div style="font-size:11px;color:#94A3B8">'+g.emp+(g.gu>0?' · GU '+(g.gu*100).toFixed(2)+'%':'')+(g.per_rec?' · '+g.per_rec:'')+'</div>';
+    if(pct) h+='<div style="font-size:10px;color:var(--blue);margin-top:1px">'+pct+' da emissão</div>';
+    h+='</div>';
+    if(v>0) h+='<div style="text-align:right"><div style="font-size:14px;font-weight:800;color:#00B37E">'+$(v)+'</div><div style="font-size:10px;color:#94A3B8">'+(per==='Flat'?'flat':g.per_rec||'')+'</div></div>';
+    h+='<div style="font-size:11px;font-weight:700;color:#00B37E;padding:4px 12px;border:1.5px solid #00B37E;border-radius:6px">'+(g.editable?'Editar':'Selecionar')+'</div>';
+    h+='</div>';
+    return h;
+}
+
+function editableSelect(slotIdx,gcIdx,per){
+    const g=GC[gcIdx];
+    const E=getE();
+    const v=per==='Flat'?(g.calc?g.calc(E):0):(g.calcRec?g.calcRec(E):0);
+    const modal=document.getElementById('pickModal');
+    let h='<div style="background:#fff;border-radius:16px;max-width:480px;width:100%;box-shadow:0 25px 50px rgba(0,0,0,.25)" onclick="event.stopPropagation()">';
+    h+='<div style="padding:20px 24px;border-bottom:1px solid #E2E8F0">';
+    h+='<div style="font-size:16px;font-weight:800;color:#0F172A">'+g.nome+'</div>';
+    h+='<div style="font-size:12px;color:#94A3B8;margin-top:2px">'+g.emp+' — valor base editável</div>';
+    h+='</div>';
+    h+='<div style="padding:16px 24px">';
+    h+='<div style="display:grid;grid-template-columns:1fr 80px;gap:8px">';
+    h+='<div><label style="font-size:10px;color:var(--t3);margin-bottom:3px;display:block;text-transform:none;letter-spacing:0">Valor líquido</label><div style="position:relative"><span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--t3)">R$</span><input id="ev_val" type="number" value="'+v+'" style="width:100%;padding:10px 12px 10px 32px;border:1.5px solid var(--brd);border-radius:8px;font-size:15px;font-family:\'JetBrains Mono\',monospace;font-weight:700"></div></div>';
+    h+='<div><label style="font-size:10px;color:var(--t3);margin-bottom:3px;display:block;text-transform:none;letter-spacing:0">GU</label><div style="position:relative"><input id="ev_gu" type="number" value="'+(g.gu*100).toFixed(1)+'" step="0.5" style="width:100%;padding:10px 24px 10px 8px;border:1.5px solid var(--brd);border-radius:8px;font-size:13px;font-family:\'JetBrains Mono\',monospace;text-align:right"><span style="position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--t3)">%</span></div></div>';
+    h+='</div>';
+    h+='<div style="display:flex;gap:8px;margin-top:12px">';
+    h+='<button onclick="document.getElementById(\'pickModal\').remove();pickProvider('+slotIdx+')" style="flex:1;padding:12px;border:1.5px solid var(--brd);border-radius:8px;background:#fff;color:var(--t2);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">← Voltar</button>';
+    h+='<button onclick="confirmEditable('+slotIdx+','+gcIdx+',\''+per+'\')" style="flex:2;padding:12px;border:none;border-radius:8px;background:var(--navy);color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">Confirmar</button>';
+    h+='</div></div></div>';
+    modal.innerHTML=h;
+    setTimeout(()=>{document.getElementById('ev_val').select()},50);
+}
+
+function confirmEditable(slotIdx,gcIdx,per){
+    const g=GC[gcIdx];
+    const E=getE();
+    const val=parseFloat(document.getElementById('ev_val').value)||0;
+    const gu=(parseFloat(document.getElementById('ev_gu').value)||0)/100;
+    const s=slots[slotIdx];
+    s.nome=g.nome;s.emp=g.emp;s.g=gu;s.l=val;s.filled=true;s.gcIdx=gcIdx;s.editedVal=true;
+    if(s.per!=='Flat' && g.per_rec) s.per=g.per_rec;
+    const pDef=PARCELA_DEFS[s.id];
+    if(pDef && g.calc && s.per!=='Flat'){
+        const flatVal=g.calc(E);
+        let pSlot=slots.find(x=>x.id===pDef.id && x.autoParcela);
+        if(!pSlot){
+            const idx=slots.indexOf(s)+1;
+            pSlot={id:pDef.id,cat:pDef.cat,per:pDef.per,req:false,icon:pDef.icon,defGu:pDef.defGu,
+                   nome:g.nome+' — 1ª Parcela',emp:g.emp,l:flatVal,g:gu,filled:true,custom:false,autoParcela:true,parentId:s.id};
+            slots.splice(idx,0,pSlot);
+        } else {
+            pSlot.nome=g.nome+' — 1ª Parcela';pSlot.emp=g.emp;pSlot.l=flatVal;pSlot.g=gu;pSlot.filled=true;
+        }
+    }
+    document.getElementById('pickModal').remove();
+    renderSlots();calc();
+}
+
+function selectProvider(slotIdx,gcIdx,per){
+    const g=GC[gcIdx];
+    const E=getE();
+    const s=slots[slotIdx];
+    s.nome=g.nome;
+    s.emp=g.emp;
+    s.g=g.gu;
+    s.l=per==='Flat'?(g.calc?g.calc(E):0):(g.calcRec?g.calcRec(E):0);
+    s.filled=true;
+    s.gcIdx=gcIdx; // track GC source for auto-recalc
+    // Update periodicity to match GC contract actual terms
+    if(s.per!=='Flat' && g.per_rec) s.per=g.per_rec;
+    // Auto-create 1ª Parcela if GC contract has flat component
+    const pDef=PARCELA_DEFS[s.id];
+    if(pDef && g.calc && s.per!=='Flat'){
+        const flatVal=g.calc(E);
+        let pSlot=slots.find(x=>x.id===pDef.id && x.autoParcela);
+        if(!pSlot){
+            const idx=slots.indexOf(s)+1;
+            pSlot={id:pDef.id,cat:pDef.cat,per:pDef.per,req:false,icon:pDef.icon,defGu:pDef.defGu,
+                   nome:g.nome+' — 1ª Parcela',emp:g.emp,l:flatVal,g:g.gu,filled:true,custom:false,autoParcela:true,parentId:s.id};
+            slots.splice(idx,0,pSlot);
+        } else {
+            pSlot.nome=g.nome+' — 1ª Parcela';pSlot.emp=g.emp;pSlot.l=flatVal;pSlot.g=g.gu;pSlot.filled=true;
+        }
+    }
+    document.getElementById('pickModal').remove();
+    renderSlots();calc();
+}
+
+// ═══════ EXTRA PROVIDER TYPES ═══════
+const EXTRA_TYPES=[
+    {cat:'Agente de Garantia',           icon:'🔐', per:'Anual',  defGu:.0965},
+    {cat:'Agente de Conciliação/Cobrança',icon:'📞', per:'Mensal', defGu:.0965},
+    {cat:'Servicer (Gestão de Recebíveis)',icon:'⚙️', per:'Mensal', defGu:.0965},
+    {cat:'Classificação de Risco (Rating)',icon:'📊', per:'Anual',  defGu:.1115},
+    {cat:'Custodiante',                   icon:'🏦', per:'Anual',  defGu:0},
+    {cat:'Banco Liquidante',              icon:'💳', per:'Anual',  defGu:.0965},
+    {cat:'Registrador',                   icon:'📋', per:'Flat',   defGu:0},
+    {cat:'Consultoria Tributária',        icon:'📑', per:'Flat',   defGu:.0965},
+    {cat:'Due Diligence',                 icon:'🔍', per:'Flat',   defGu:.0965},
+    {cat:'Marketing / Distribuição',      icon:'📣', per:'Flat',   defGu:0},
+    {cat:'Monitoramento de Carteira',     icon:'📈', per:'Mensal', defGu:.0965},
+    {cat:'Formador de Mercado',           icon:'🏛️', per:'Mensal', defGu:.0965},
+    {cat:'Consultor Financeiro',          icon:'💼', per:'Flat',   defGu:.0965},
+    {cat:'Outro (personalizado)',         icon:'📌', per:'Flat',   defGu:0},
+];
+
+function addCustomSlot(tipoBase){
+    const modal=document.createElement('div');
+    modal.id='typeModal';
+    modal.style.cssText='position:fixed;inset:0;background:rgba(15,27,45,.5);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px';
+    modal.onclick=e=>{if(e.target===modal)modal.remove()};
+    let h='<div style="background:#fff;border-radius:16px;max-width:560px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 25px 50px rgba(0,0,0,.25)" onclick="event.stopPropagation()">';
+    h+='<div style="padding:20px 24px;border-bottom:1px solid #E2E8F0">';
+    h+='<div style="font-size:16px;font-weight:800;color:#0F172A">Adicionar Prestador</div>';
+    h+='<div style="font-size:12px;color:#94A3B8;margin-top:2px">Selecione o tipo de serviço</div>';
+    h+='</div>';
+    h+='<div style="padding:12px 16px;display:grid;grid-template-columns:1fr 1fr;gap:6px">';
+    EXTRA_TYPES.forEach((t,i)=>{
+        const perLabel=t.per==='Flat'?'Flat':t.per==='Mensal'?'/mês':'/ano';
+        h+='<div style="padding:10px 12px;border:1.5px solid var(--brd);border-radius:10px;cursor:pointer;transition:all .15s" ';
+        h+='onmouseover="this.style.borderColor=\'var(--teal)\';this.style.background=\'var(--teal-bg)\'" ';
+        h+='onmouseout="this.style.borderColor=\'var(--brd)\';this.style.background=\'#fff\'" ';
+        h+='onclick="document.getElementById(\'typeModal\').remove();showCustomForm('+i+',\''+tipoBase+'\')">';
+        h+='<div style="display:flex;align-items:center;gap:8px"><span style="font-size:16px">'+t.icon+'</span><div><div style="font-size:12px;font-weight:700;color:var(--t1)">'+t.cat+'</div>';
+        h+='<div style="font-size:10px;color:var(--t3)">'+perLabel+(t.defGu>0?' · GU '+(t.defGu*100).toFixed(1)+'%':'')+'</div></div></div>';
+        h+='</div>';
+    });
+    h+='</div></div>';
+    modal.innerHTML=h;
+    document.body.appendChild(modal);
+}
+
+function showCustomForm(typeIdx,tipoBase){
+    const t=EXTRA_TYPES[typeIdx];
+    const per=tipoBase==='flat'?'Flat':t.per;
+    const modal=document.createElement('div');
+    modal.id='customFormModal';
+    modal.style.cssText='position:fixed;inset:0;background:rgba(15,27,45,.5);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px';
+    modal.onclick=e=>{if(e.target===modal)modal.remove()};
+    const isCustom=t.cat==='Outro (personalizado)';
+    let h='<div style="background:#fff;border-radius:16px;max-width:480px;width:100%;box-shadow:0 25px 50px rgba(0,0,0,.25)" onclick="event.stopPropagation()">';
+    h+='<div style="padding:20px 24px;border-bottom:1px solid #E2E8F0">';
+    h+='<div style="font-size:16px;font-weight:800;color:#0F172A">'+t.icon+' '+(isCustom?'Despesa personalizada':t.cat)+'</div>';
+    h+='<div style="font-size:12px;color:#94A3B8;margin-top:2px">'+per+(per==='Flat'?' (único)':(per==='Mensal'?' (mensal)':' (anual)'))+'</div>';
+    h+='</div>';
+    h+='<div style="padding:16px 24px">';
+    if(isCustom) h+='<div style="margin-bottom:8px"><label style="font-size:10px;color:var(--t3);margin-bottom:3px;display:block;text-transform:none;letter-spacing:0">Nome da despesa</label><input id="cf_nome" placeholder="Nome" style="width:100%;padding:10px 12px;border:1.5px solid var(--brd);border-radius:8px;font-size:13px;font-family:inherit"></div>';
+    h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">';
+    h+='<div><label style="font-size:10px;color:var(--t3);margin-bottom:3px;display:block;text-transform:none;letter-spacing:0">Empresa</label><input id="cf_emp" placeholder="Empresa" style="width:100%;padding:10px 12px;border:1.5px solid var(--brd);border-radius:8px;font-size:13px;font-family:inherit"></div>';
+    h+='<div style="display:flex;gap:6px"><div style="flex:1"><label style="font-size:10px;color:var(--t3);margin-bottom:3px;display:block;text-transform:none;letter-spacing:0">Valor</label><div style="position:relative"><span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--t3)">R$</span><input id="cf_val" type="number" value="0" style="width:100%;padding:10px 12px 10px 32px;border:1.5px solid var(--brd);border-radius:8px;font-size:13px;font-family:\'JetBrains Mono\',monospace"></div></div>';
+    h+='<div style="width:68px"><label style="font-size:10px;color:var(--t3);margin-bottom:3px;display:block;text-transform:none;letter-spacing:0">GU</label><div style="position:relative"><input id="cf_gu" type="number" value="'+(t.defGu*100).toFixed(1)+'" step="0.5" style="width:100%;padding:10px 22px 10px 6px;border:1.5px solid var(--brd);border-radius:8px;font-size:13px;font-family:\'JetBrains Mono\',monospace;text-align:right"><span style="position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--t3)">%</span></div></div></div>';
+    h+='</div>';
+    h+='<button onclick="submitCustom('+typeIdx+',\''+per+'\','+isCustom+')" style="width:100%;margin-top:12px;padding:12px;border:none;border-radius:8px;background:var(--navy);color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">Adicionar</button>';
+    h+='</div></div>';
+    modal.innerHTML=h;
+    document.body.appendChild(modal);
+    setTimeout(()=>{const el=document.getElementById(isCustom?'cf_nome':'cf_emp');if(el)el.focus()},100);
+}
+
+function submitCustom(typeIdx,per,isCustom){
+    const t=EXTRA_TYPES[typeIdx];
+    const nome=isCustom?(document.getElementById('cf_nome').value.trim()||'Despesa'):t.cat;
+    const emp=document.getElementById('cf_emp').value.trim()||'-';
+    const val=parseFloat(document.getElementById('cf_val').value)||0;
+    const gu=(parseFloat(document.getElementById('cf_gu').value)||0)/100;
+    slots.push({id:'c'+(++cf),cat:nome,per:per,req:false,icon:t.icon,defGu:t.defGu,nome:nome,emp:emp,l:val,g:gu,filled:true,custom:true,autoParcela:false});
+    document.getElementById('customFormModal').remove();
+    renderSlots();calc();
+}
+
+
+// ═══════ VALIDATION ═══════
+function checkValid(){
+    const missing=slots.filter(s=>s.req&&!s.filled);
+    const bar=document.getElementById('valBar');
+    if(missing.length===0){
+        bar.className='val-bar ok';
+        bar.innerHTML='✅ Todos os prestadores obrigatórios selecionados — pronto para exportar';
+        return true;
+    } else {
+        bar.className='val-bar warn';
+        bar.innerHTML='⚠️ Faltam '+missing.length+' prestador(es) obrigatório(s): '+missing.map(s=>s.cat).join(', ');
+        return false;
+    }
+}
+
+function tryExport(type){
+    if(!checkValid()){
+        alert('⚠️ Selecione todos os prestadores obrigatórios antes de exportar.\n\nFaltam: '+slots.filter(s=>s.req&&!s.filled).map(s=>s.cat).join(', '));
+        return;
+    }
+    if(type==='pdf') pdf();
+    else xlsx();
+}
+
+// ═══════ EMISSION CHANGE ═══════
+function onEmissaoChange(){
+    if(regime==='88'){const inp=document.getElementById('vE');if(parseFloat(inp.value)>15000000)inp.value='15000000';}
+    clearTimeout(_deb);_deb=setTimeout(()=>{
+        const E=getE();
+        // Smart recalc: update ALL slots linked to a GC entry (non-edited)
+        slots.forEach(s=>{
+            if(s.gcIdx!=null && !s.editedVal){
+                const g=GC[s.gcIdx];
+                if(g){
+                    if(s.per==='Flat' && g.calc) s.l=g.calc(E);
+                    else if(s.per!=='Flat' && g.calcRec) s.l=g.calcRec(E);
+                }
+            }
+            // Recalculate auto-parcela values
+            if(s.autoParcela && s.parentId){
+                const parent=slots.find(p=>p.id===s.parentId);
+                if(parent && parent.gcIdx!=null){
+                    const pg=GC[parent.gcIdx];
+                    if(pg && pg.calc) s.l=pg.calc(E);
+                }
+            }
+        });
+        renderSlots();
+        calc();
+    },150);
+}
+
+// ═══════ CALC ═══════
+function calc(){
+    const E=getE();
+    const RG=REG(E);
+    const filled=slots.filter(s=>s.filled);
+    const flatItems=filled.filter(s=>s.per==='Flat');
+    const recItems=filled.filter(s=>s.per!=='Flat');
+
+    let fL=0,fB=0;
+    flatItems.forEach(s=>{fL+=s.l;fB+=GU(s.l,s.g)});
+    const is160=regime==='160';
+    const regF=is160?(RG.reg+RG.liq+RG.las+RG.cvm+RG.anb):RG.cvm;
+    const tFL=fL+regF,tFB=fB+regF;
+
+    let rL=0,rB=0;
+    recItems.forEach(s=>{const m=s.per==='Mensal'?12:1;rL+=s.l*m;rB+=GU(s.l,s.g)*m});
+    const cA=is160?RG.cus*12:0;rL+=cA;rB+=cA;
+
+    document.getElementById('dE').textContent=$(E);
+    document.getElementById('dF').textContent=$(tFB);
+    document.getElementById('dR').textContent=$(rB);
+    document.getElementById('dFp').textContent=E>0?P(tFB/E*100)+' da emissão':'0%';
+    document.getElementById('dRp').textContent=E>0?P(rB/E*100)+' a.a. da emissão':'custo anual';
+
+    const ri=is160?[
+        {l:'B3 — Registro',v:RG.reg,p:(TX.reg*100).toFixed(4)},
+        {l:'B3 — Liquidação',v:RG.liq,p:(TX.liq*100).toFixed(4)},
+        {l:'B3 — Reg. Lastro',v:RG.las,p:(TX.las*100).toFixed(4)},
+        {l:'CVM — Fiscalização',v:RG.cvm,p:(TX.cvm*100).toFixed(4)},
+        {l:'ANBIMA — Registro',v:RG.anb,p:E>0?(RG.anb/E*100).toFixed(4):(TX.anb*100).toFixed(4)},
+        {l:'B3 — Custódia Lastro',v:RG.cus,p:(TX.cus*100).toFixed(5),ex:'/mês',rec:true},
+    ]:[
+        {l:'CVM — Fiscalização',v:RG.cvm,p:(TX.cvm*100).toFixed(4)},
+    ];
+    document.getElementById('regEl').innerHTML=ri.map(r=>`<div class="rc"><div class="rl">${r.l}</div><div class="rv">${$(r.v)}</div><div class="rp">${r.p}%${r.ex||''} da emissão</div></div>`).join('');
+
+    const bT=tFB;
+    document.getElementById('bk').innerHTML=[
+        {l:'Prestadores (Bruto)',v:fB,p:bT>0?fB/bT*100:0},
+        {l:'Regulatório',v:regF,p:bT>0?regF/bT*100:0},
+    ].map(b=>`<div class="wi"><div><div class="wi-l">${b.l}</div><div class="wbar"><div class="wbar-f" style="width:${b.p}%"></div></div></div><div class="wi-v">${$(b.v)}</div></div>`).join('');
+
+    const custoTotal=tFB+rB;
+    const pctTotal=E>0?(custoTotal/E*100):0;
+    const captLiq=E>0?E-tFB:0;
+    document.getElementById('tk').innerHTML=`
+        <div class="wi"><span class="wi-l">Flat — Líquido</span><span class="wi-v">${$(fL)}</span></div>
+        <div class="wi"><span class="wi-l">Flat — Bruto</span><span class="wi-v accent">${$(fB)}</span></div>
+        <div class="wi"><span class="wi-l">Regulatório Flat</span><span class="wi-v">${$(regF)}</span></div>
+        <div class="wi"><span class="wi-l">Total Inicial (Bruto)</span><span class="wi-v accent">${$(tFB)}</span></div>
+        <div class="wi" style="border-top:1px solid var(--brd);margin-top:4px;padding-top:10px"><span class="wi-l">Recorrente Anual</span><span class="wi-v accent">${$(rB)}</span></div>
+        <div style="margin-top:12px;padding:10px 12px;background:var(--bg2);border-radius:8px;border:1px solid var(--brd)">
+            <div style="font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Indicadores</div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;padding:3px 0"><span style="color:var(--t2)">Custo total (flat+1 ano)</span><span style="font-weight:700;color:var(--t1)">${$(custoTotal)}</span></div>
+            ${E>0?`<div style="display:flex;justify-content:space-between;font-size:11px;padding:3px 0"><span style="color:var(--t2)">% sobre emissão (flat+1a)</span><span style="font-weight:700;color:${pctTotal>5?'var(--red)':pctTotal>2?'var(--amber)':'var(--green)'}">${pctTotal.toFixed(2)}%</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;padding:3px 0"><span style="color:var(--t2)">Captação líquida</span><span style="font-weight:700;color:var(--teal-d)">${$(captLiq)}</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;padding:3px 0"><span style="color:var(--t2)">Custo / R$ captado</span><span style="font-weight:700;color:var(--t1)">R$ ${(tFB/E*100).toFixed(2)} a cada R$ 100</span></div>`:''}
+        </div>`;
+
+    // Chart
+    const cL=[],cV=[];
+    flatItems.forEach(s=>{cL.push(s.cat.length>20?s.cat.substring(0,20)+'…':s.cat);cV.push(GU(s.l,s.g))});
+    cL.push('Regulatório');cV.push(regF);
+    uChart({labels:cL,values:cV});
+
+    // Table
+    let rows='<tr class="srow"><td colspan="5">Despesas Iniciais (Flat)</td></tr>';
+    flatItems.forEach(s=>{const b=GU(s.l,s.g);const pE=E>0?(b/E*100).toFixed(3)+'%':'';rows+=`<tr><td>${s.nome||s.cat}<br><small style="color:var(--t3)">${s.emp}</small></td><td><span class="tb tb-f">Flat</span></td><td class="tdm">${(s.g*100).toFixed(2)}%</td><td class="tdr">${$(s.l)}</td><td class="tdr">${$(b)}${pE?'<br><small style="color:var(--blue);font-size:10px">'+pE+'</small>':''}</td></tr>`});
+    ri.filter(r=>!r.rec).forEach(r=>{rows+=`<tr><td>${r.l}</td><td><span class="tb tb-r">Regulatório</span></td><td class="tdm">0%</td><td class="tdr">${$(r.v)}</td><td class="tdr">${$(r.v)}</td></tr>`});
+    rows+=`<tr class="trow"><td colspan="3"><strong>Total Despesas Iniciais</strong></td><td class="tdr">${$(tFL)}</td><td class="tdr">${$(tFB)}</td></tr>`;
+    rows+='<tr class="srow"><td colspan="5" style="padding-top:16px">Despesas Recorrentes (Anualizado)</td></tr>';
+    recItems.forEach(s=>{const m=s.per==='Mensal'?12:1;const perU=s.per==='Mensal'?'/mês':'/ano';rows+=`<tr><td>${s.nome||s.cat} <span style="color:var(--t3);font-size:11px">(${s.per}${m>1?' ×12':''})</span><br><small style="color:var(--t3)">${s.emp}</small></td><td><span class="tb tb-rc">Recorrente</span></td><td class="tdm">${(s.g*100).toFixed(2)}%</td><td class="tdr">${$(s.l*m)}<br><small style="color:var(--t3);font-size:10px">${$(s.l)}${perU}</small></td><td class="tdr">${$(GU(s.l,s.g)*m)}<br><small style="color:var(--t3);font-size:10px">${$(GU(s.l,s.g))}${perU}</small></td></tr>`});
+    if(is160) rows+=`<tr><td>Custódia do Lastro <span style="color:var(--t3);font-size:11px">(Mensal ×12)</span></td><td><span class="tb tb-r">Regulatório</span></td><td class="tdm">0%</td><td class="tdr">${$(cA)}<br><small style="color:var(--t3);font-size:10px">${$(RG.cus)}/mês</small></td><td class="tdr">${$(cA)}<br><small style="color:var(--t3);font-size:10px">${$(RG.cus)}/mês</small></td></tr>`;
+    rows+=`<tr class="rrow"><td colspan="3"><strong>Total Recorrente Anualizado</strong></td><td class="tdr">${$(rL)}</td><td class="tdr">${$(rB)}</td></tr>`;
+    document.getElementById('tbl').innerHTML=rows;
+
+    checkValid();
+}
+
+function uChart(d){
+    const ctx=document.getElementById('chart').getContext('2d');
+    if(ch)ch.destroy();
+    const colors=['#0F1B2D','#2563EB','#7C3AED','#00B4A0','#D97706','#06B6D4','#EC4899','#10B981','#F59E0B','#8B5CF6','#EF4444','#14B8A6'];
+    ch=new Chart(ctx,{type:'doughnut',data:{labels:d.labels,datasets:[{data:d.values,backgroundColor:colors.slice(0,d.labels.length),borderWidth:2,borderColor:'#fff',borderRadius:3,spacing:1}]},
+        options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{position:'right',labels:{padding:12,color:'#475569',font:{size:11,family:'Plus Jakarta Sans',weight:'600'},usePointStyle:true,pointStyle:'circle',
+            generateLabels:c=>c.data.labels.map((l,i)=>({text:`${l}: ${$(c.data.datasets[0].data[i])}`,fillStyle:c.data.datasets[0].backgroundColor[i],hidden:false,index:i,pointStyle:'circle'}))}}}}
+    });
+}
+
+// ═══════ IMPORT ═══════
+function importFile(input){
+    const file=input.files[0];if(!file)return;
+    const ext=file.name.split('.').pop().toLowerCase();
+    if(ext==='pdf') return importPdf(file,input);
+    const reader=new FileReader();
+    reader.onload=function(ev){
+        try{
+            const wb=XLSX.read(ev.target.result,{type:'array'});
+            let imported=0;
+            wb.SheetNames.forEach(name=>{
+                const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{defval:''});
+                rows.forEach(row=>{
+                    const nome=row['Serviço']||row['servico']||row['Nome']||row['nome']||row['Item']||row['item']||'';
+                    const emp=row['Empresa']||row['empresa']||row['Empresa Recebedora']||row['Prestador']||'-';
+                    const valRaw=row['Valor Líquido']||row['valor_liquido']||row['Valor']||row['valor']||0;
+                    const guRaw=row['Gross-Up']||row['gross_up']||row['Gross-Up (%)']||row['GU']||0;
+                    const tipo=String(row['Tipo']||row['tipo']||row['Periodicidade']||'Flat').trim();
+                    if(!nome)return;
+                    const val=typeof valRaw==='number'?valRaw:parseFloat(String(valRaw).replace(/[^\d.,-]/g,'').replace(',','.'))||0;
+                    let gu=typeof guRaw==='number'?guRaw:parseFloat(String(guRaw).replace(/[^\d.,-]/g,'').replace(',','.'))||0;
+                    if(gu>1)gu=gu/100;
+                    const tl=tipo.toLowerCase();
+                    const per=tl==='mensal'?'Mensal':tl==='anual'?'Anual':'Flat';
+                    slots.push({id:'i'+(++cf),cat:nome,per:per,req:false,icon:'📎',defGu:gu,nome:nome,emp:emp,l:val,g:gu,filled:true,custom:true,autoParcela:false});
+                    imported++;
+                });
+            });
+            if(imported>0){renderSlots();calc();alert('✅ '+imported+' itens importados!')}
+            else alert('⚠️ Nenhum item encontrado.');
+        }catch(err){alert('❌ Erro: '+err.message)}
+        input.value='';
+    };
+    reader.readAsArrayBuffer(file);
+}
+
+async function importPdf(file,input){
+    try{
+        const buf=await file.arrayBuffer();
+        const pdf=await pdfjsLib.getDocument({data:buf}).promise;
+        let allText='';
+        for(let p=1;p<=pdf.numPages;p++){const page=await pdf.getPage(p);const tc=await page.getTextContent();allText+=tc.items.map(i=>i.str).join(' ')+'\n'}
+        let imported=0;
+        allText.split(/\n/).filter(l=>l.trim()).forEach(line=>{
+            if(line.length<10||/total|subtotal|^serviço|^item/i.test(line))return;
+            const brl=[...line.matchAll(/R\$\s*([\d.,]+)/gi)];
+            if(!brl.length)return;
+            let nome=line.substring(0,line.indexOf('R$')).replace(/[\d.,]+\s*%?\s*$/,'').trim();
+            if(!nome||nome.length<3)return;
+            const val=parseFloat(brl[0][1].replace(/\./g,'').replace(',','.'))||0;
+            if(!val)return;
+            const pctM=line.match(/([\d.,]+)\s*%/);
+            let gu=pctM?parseFloat(pctM[1].replace(',','.'))||0:0;
+            if(gu>1)gu/=100;
+            let per='Flat';
+            if(/mensal/i.test(line))per='Mensal';else if(/anual/i.test(line))per='Anual';
+            slots.push({id:'p'+(++cf),cat:nome,per:per,req:false,icon:'📎',defGu:gu,nome:nome,emp:'-',l:val,g:gu,filled:true,custom:true,autoParcela:false});
+            imported++;
+        });
+        if(imported>0){renderSlots();calc();alert('✅ '+imported+' itens do PDF!')}
+        else alert('⚠️ Não encontrei itens no PDF.');
+    }catch(err){alert('❌ Erro PDF: '+err.message)}
+    input.value='';
+}
+
+// ═══════ PDF ═══════
+function pdf(){
+    const{jsPDF}=window.jspdf;const doc=new jsPDF();
+    const E=getE();const RG=REG(E);
+    const opName=document.getElementById('nomeOp').value.trim();
+    const filled=slots.filter(s=>s.filled);
+    const flatItems=filled.filter(s=>s.per==='Flat');
+    const recItems=filled.filter(s=>s.per!=='Flat');
+    doc.setFontSize(18);doc.setTextColor(15,27,45);doc.text('Liqi — '+(opName||'Calculadora '+regime),20,18);
+    doc.setTextColor(100);doc.setFontSize(9);doc.text('Data: '+new Date().toLocaleDateString('pt-BR')+(opName?' · '+opName:''),20,25);
+    doc.setTextColor(40);doc.setFontSize(10);doc.text('Valor da Emissão: '+$(E)+' · Regime: '+(regime==='160'?'CVM 160':'RCVM 88'),20,35);
+    const body=[];let fL=0,fB=0;
+    flatItems.forEach(s=>{fL+=s.l;fB+=GU(s.l,s.g);body.push([(s.nome||s.cat)+'\n'+s.emp,'Flat',(s.g*100).toFixed(2)+'%',$(s.l),$(GU(s.l,s.g))])});
+    let regT=0;
+    const regPdf=regime==='160'?[['B3 — Registro',RG.reg],['B3 — Liquidação',RG.liq],['B3 — Reg. Lastro',RG.las],['CVM — Fiscalização',RG.cvm],['ANBIMA — Registro',RG.anb]]:[['CVM — Fiscalização',RG.cvm]];
+    regPdf.forEach(([n,v])=>{regT+=v;body.push([n,'Reg','0%',$(v),$(v)])});
+    doc.autoTable({startY:42,head:[['Item','Tipo','G-Up','Líquido','Bruto']],body,
+        foot:[['TOTAL INICIAL','','',$(fL+regT),$(fB+regT)]],theme:'striped',
+        headStyles:{fillColor:[15,27,45],fontSize:8},footStyles:{fillColor:[15,27,45],fontStyle:'bold'},styles:{fontSize:8}});
+    const rb=[];let rL=0,rB=0;
+    recItems.forEach(s=>{const m=s.per==='Mensal'?12:1;rL+=s.l*m;rB+=GU(s.l,s.g)*m;rb.push([(s.nome||s.cat)+' ('+s.per+')\n'+s.emp,(s.g*100).toFixed(2)+'%',$(s.l*m),$(GU(s.l,s.g)*m)])});
+    const cA=regime==='160'?RG.cus*12:0;rL+=cA;rB+=cA;if(cA>0)rb.push(['Custódia Lastro (Mensal)','0%',$(cA),$(cA)]);
+    doc.autoTable({startY:doc.lastAutoTable.finalY+10,head:[['Recorrente (Anualizado)','G-Up','Líquido/Ano','Bruto/Ano']],body:rb,
+        foot:[['TOTAL REC. ANUAL','',$(rL),$(rB)]],theme:'striped',
+        headStyles:{fillColor:[0,180,160],textColor:[255,255,255],fontSize:8},footStyles:{fillColor:[0,180,160],textColor:[255,255,255],fontStyle:'bold'},styles:{fontSize:8}});
+    const fn=opName?opName.replace(/[^a-zA-Z0-9À-ú\s-]/g,'').replace(/\s+/g,'-').substring(0,50):'liqi-emissao-'+regime;
+    doc.save(fn+'.pdf');
+}
+
+// ═══════ EXCEL ═══════
+async function xlsx(){
+    const E=getE();const RG=REG(E);
+    const opName=document.getElementById('nomeOp').value.trim();
+    const filled=slots.filter(s=>s.filled);
+    const flatItems=filled.filter(s=>s.per==='Flat');
+    const recItems=filled.filter(s=>s.per!=='Flat');
+    const wb=new ExcelJS.Workbook();wb.creator='Liqi Securitizadora';wb.created=new Date();
+    const navy={argb:'FF002060'},white={argb:'FFFFFFFF'},blue={argb:'FF0070C0'},red={argb:'FFFF0000'},gray={argb:'FFF2F2F2'},brdGray={argb:'FFD8D8D8'},dark={argb:'FF000000'};
+    const fBase={name:'Aptos Narrow',size:9},fBold={...fBase,bold:true},fHdr={...fBase,bold:true,color:white},fDark={...fBase,color:dark},fDarkB={...fBase,bold:true,color:dark},fBlue={...fBase,color:blue};
+    const flNavy={type:'pattern',pattern:'solid',fgColor:navy},flGray={type:'pattern',pattern:'solid',fgColor:gray};
+    const aC={horizontal:'center',vertical:'middle'},aL={horizontal:'left',vertical:'middle'},aCont={horizontal:'centerContinuous',vertical:'middle'};
+    const btThin={style:'thin',color:brdGray},bRow={top:btThin,bottom:btThin};
+    const nBRL='_-[$R$-416]\\ * #,##0.00_-;\\-[$R$-416]\\ * #,##0.00_-;_-[$R$-416]\\ * \\"-\\"??_-;_-@';
+    const nPct='#,##0.00%;\\-#,##0.00%;\\"-\\"';
+    const ws=wb.addWorksheet('Tabela de Despesas',{views:[{showGridLines:true}]});
+    ws.columns=[{width:3.2},{width:28},{width:12},{width:17},{width:11},{width:19},{width:16},{width:56}];
+    const rh=12;let row=1;
+    ws.getRow(row).height=24.9;ws.getCell('B'+row).value=(opName||'Tabela de Despesas')+' - '+(regime==='160'?'CVM 160':'RCVM 88');ws.getCell('B'+row).font=fDarkB;ws.getCell('B'+row).border={bottom:btThin};
+    row=3;ws.getRow(row).height=rh;ws.getCell('F'+row).value='Valor da Emissão:';ws.getCell('F'+row).font=fDark;ws.getCell('G'+row).value=E;ws.getCell('G'+row).font={...fBase,color:{argb:'FF0000FF'}};ws.getCell('G'+row).numFmt='#,##0';
+    row=4;ws.getRow(row).height=rh;ws.getCell('A'+row).value='x';ws.getCell('A'+row).font={...fBase,bold:true,color:red};ws.getCell('A'+row).alignment=aC;ws.getCell('B'+row).value='Despesas Iniciais (Flat)';ws.getCell('B'+row).font=fHdr;ws.getCell('B'+row).fill=flNavy;ws.getCell('B'+row).alignment=aCont;
+    row=5;ws.getRow(row).height=3.9;
+    row=6;ws.getRow(row).height=rh;
+    ['B','C','D','E','F','G','H'].forEach((c,i)=>{const cl=ws.getCell(c+row);cl.value=['Serviço','Periodicidade','Valor Líquido','Gross-Up','Valor Bruto','Empresa Recebedora','Comentários'][i];cl.font=fHdr;cl.fill=flNavy;cl.alignment=c==='H'?aL:aC;cl.border={bottom:btThin}});
+    row=7;
+    // Regulatório rows
+    const regItems=regime==='160'?[{n:'Taxa de Registro',v:E*TX.reg,gu:0,emp:'B3',cmt:'0,023%'},{n:'Taxa de Liquidação Financeira',v:E*TX.liq,gu:0,emp:'B3',cmt:'0,001%'},{n:'Taxa de Registro do Lastro',v:E*TX.las,gu:0,emp:'B3',cmt:'0,001%'},{n:'Taxa de Fiscalização',v:E*TX.cvm,gu:0,emp:'CVM',cmt:'0,03%'},{n:'Taxa de Registro Ofertas Públicas',v:Math.max(TX.anbMin,E*TX.anb),gu:0,emp:'Anbima',cmt:'0,002778%'}]:[{n:'Taxa de Fiscalização',v:E*TX.cvm,gu:0,emp:'CVM',cmt:'0,03%'}];
+    function wr(r,item){
+        ws.getRow(r).height=rh;ws.getCell('B'+r).value=item.n;ws.getCell('B'+r).font=fDark;ws.getCell('B'+r).alignment=aC;
+        ws.getCell('C'+r).value='Flat';ws.getCell('C'+r).font=fDark;ws.getCell('C'+r).alignment=aC;
+        ws.getCell('D'+r).value=item.v;ws.getCell('D'+r).font=fBlue;ws.getCell('D'+r).alignment=aC;ws.getCell('D'+r).numFmt=nBRL;
+        ws.getCell('E'+r).value=item.gu;ws.getCell('E'+r).font=fBlue;ws.getCell('E'+r).alignment=aC;ws.getCell('E'+r).numFmt=nPct;
+        const bruto=item.gu>0&&item.gu<1?item.v/(1-item.gu):item.v;
+        ws.getCell('F'+r).value=bruto;ws.getCell('F'+r).font=fDark;ws.getCell('F'+r).alignment=aC;ws.getCell('F'+r).numFmt=nBRL;
+        ws.getCell('G'+r).value=item.emp||'-';ws.getCell('G'+r).font=fDark;ws.getCell('G'+r).alignment=aC;
+        ws.getCell('H'+r).value=item.cmt||'-';ws.getCell('H'+r).font=fDark;ws.getCell('H'+r).alignment=aL;
+        ['B','C','D','E','F','G','H'].forEach(c=>{ws.getCell(c+r).border=bRow});
+    }
+    regItems.forEach(item=>{wr(row,item);row++});
+    flatItems.forEach(s=>{wr(row,{n:s.nome||s.cat,v:s.l,gu:s.g,emp:s.emp,cmt:''});row++});
+    // Total flat
+    let tFL=0,tFB=0;regItems.forEach(i=>{tFL+=i.v;tFB+=i.v});flatItems.forEach(s=>{tFL+=s.l;tFB+=GU(s.l,s.g)});
+    ws.getRow(row).height=rh;ws.getCell('B'+row).value='Total Flat';ws.getCell('B'+row).font=fDarkB;ws.getCell('B'+row).fill=flGray;ws.getCell('B'+row).alignment=aC;
+    ws.getCell('D'+row).value=tFL;ws.getCell('D'+row).font=fDarkB;ws.getCell('D'+row).fill=flGray;ws.getCell('D'+row).numFmt=nBRL;ws.getCell('D'+row).alignment=aC;
+    ws.getCell('F'+row).value=tFB;ws.getCell('F'+row).font=fDarkB;ws.getCell('F'+row).fill=flGray;ws.getCell('F'+row).numFmt=nBRL;ws.getCell('F'+row).alignment=aC;
+    ['C','E','G','H'].forEach(c=>{ws.getCell(c+row).fill=flGray});['B','C','D','E','F','G','H'].forEach(c=>{ws.getCell(c+row).border=bRow});
+    row+=2;
+    // Recorrentes
+    ws.getCell('A'+row).value='x';ws.getCell('A'+row).font={...fBase,bold:true,color:red};ws.getCell('A'+row).alignment=aC;
+    ws.getCell('B'+row).value='Despesas Recorrentes';ws.getCell('B'+row).font=fHdr;ws.getCell('B'+row).fill=flNavy;ws.getCell('B'+row).alignment=aCont;
+    row+=2;
+    ['B','C','D','E','F','G','H'].forEach((c,i)=>{const cl=ws.getCell(c+row);cl.value=['Serviço','Periodicidade','Valor Líquido','Gross-Up','Valor Bruto','Empresa Recebedora','Comentários'][i];cl.font=fHdr;cl.fill=flNavy;cl.alignment=c==='H'?aL:aC;cl.border={bottom:btThin}});
+    row++;
+    recItems.forEach(s=>{wr(row,{n:s.nome||s.cat,v:s.l,gu:s.g,emp:s.emp,cmt:s.per});row++});
+    if(regime==='160'){wr(row,{n:'Custódia do Lastro',v:E*TX.cus,gu:0,emp:'B3',cmt:'Mensal'});row++;}
+    // Total rec
+    let tRL=0,tRB=0;recItems.forEach(s=>{const m=s.per==='Mensal'?12:1;tRL+=s.l*m;tRB+=GU(s.l,s.g)*m});
+    if(regime==='160'){tRL+=RG.cus*12;tRB+=RG.cus*12;}
+    ws.getRow(row).height=rh;ws.getCell('B'+row).value='Total Recorrente (Anualizado)';ws.getCell('B'+row).font=fDarkB;ws.getCell('B'+row).fill=flGray;ws.getCell('B'+row).alignment=aC;
+    ws.getCell('D'+row).value=tRL;ws.getCell('D'+row).font=fDarkB;ws.getCell('D'+row).fill=flGray;ws.getCell('D'+row).numFmt=nBRL;ws.getCell('D'+row).alignment=aC;
+    ws.getCell('F'+row).value=tRB;ws.getCell('F'+row).font=fDarkB;ws.getCell('F'+row).fill=flGray;ws.getCell('F'+row).numFmt=nBRL;ws.getCell('F'+row).alignment=aC;
+    ['C','E','G','H'].forEach(c=>{ws.getCell(c+row).fill=flGray});['B','C','D','E','F','G','H'].forEach(c=>{ws.getCell(c+row).border=bRow});
+    row+=2;ws.getCell('A'+row).value='x';ws.getCell('A'+row).font={...fBase,bold:true,color:red};ws.getCell('A'+row).alignment=aC;ws.getCell('B'+row).value='FIM';ws.getCell('B'+row).font=fHdr;ws.getCell('B'+row).fill=flNavy;ws.getCell('B'+row).alignment=aL;
+    const buf=await wb.xlsx.writeBuffer();
+    const fnx=opName?opName.replace(/[^a-zA-Z0-9À-ú\s-]/g,'').replace(/\s+/g,'-').substring(0,50):'liqi-emissao-'+regime;
+    saveAs(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),fnx+'.xlsx');
+}
+
+// ═══════ INIT ═══════
+initSlots();
+</script>
+</body>
+</html>
